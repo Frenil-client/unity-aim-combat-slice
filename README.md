@@ -129,7 +129,7 @@ Boot(로딩 화면) → 전투 씬 → 스킬 세트 선택 → 웨이브 1, 2 �
 
 ![빌드 #5 결과: APK, Windows zip, 단계별 Unity 로그 보관. GitHub main 커밋 기준](docs/media/jenkins-build.jpg)
 
-빌드 #5 는 `main` 의 최신 커밋을 받아 무결성 검사, Windows(1분 39초), Android(2분 16초)를 거쳐 약 4분 만에 APK, Windows zip, 단계별 Unity 로그를 보관했습니다. [Release](Release) 폴더의 두 파일이 이 빌드의 산출물입니다.
+빌드 #5 는 `main` 의 최신 커밋을 받아 무결성 검사, Windows(1분 39초), Android(2분 16초)를 거쳐 약 4분 만에 APK, Windows zip, 단계별 Unity 로그를 보관했습니다. [Release](Release) 폴더의 두 파일은 최신 빌드(#9)의 산출물입니다.
 
 | 단계 | 하는 일 |
 |---|---|
