@@ -11,10 +11,10 @@
 - 저장소 루트가 곧 Unity 프로젝트 루트다(`Assets`, `Packages`, `ProjectSettings`가 루트에 있다). git 저장소는 main 브랜치이고 커밋은 아직 없다.
 - Unity 6000.3.9f1, URP 17.3.0, Input System 1.18.0, Timeline, `com.frenil.uisystem` v0.3.1이 들어 있다.
 - Core 소스는 `Assets/_Project/Scripts/Core`에 한 벌만 있다. Unity는 같은 폴더의 `AimCombat.Core.asmdef`(엔진 참조 금지)로, dotnet은 `Tests/AimCombat.Core/AimCombat.Core.csproj`로 같은 파일을 컴파일한다. 네임스페이스는 `AimCombat.Core`다.
-- dotnet 쪽은 모두 `Tests/` 아래에 있다. 저장소 루트에서 `dotnet test Tests/AimCombat.Tests.slnx`로 돌린다. SPEC 5절의 그대로 복사 대상 6개와 그에 해당하는 기존 테스트 25개를 옮겼다.
+- dotnet 쪽은 모두 `Tests/` 아래에 있다. 저장소 루트에서 `dotnet test Tests/AimCombat.Tests.slnx`로 돌린다. SPEC 5절의 그대로 복사 대상 6개와 그에 해당하는 기존 테스트를 옮겼다(2026-12-15 실행 결과 24개 통과).
 - 루트의 `*.csproj`, `*.slnx`는 Unity가 생성하는 파일이라 추적하지 않는다.
 - 원격은 `origin` = `https://github.com/Frenil-client/unity-aim-combat-slice.git`이다.
-- 테스트 보류(2026-11-13 사용자 지시, 2026-11-14 재확인): 게임 기능이 정리되기 전에는 테스트를 작성하지도, 실행하지도, 확인 수단으로 쓰지도 않는다. 2단계 완료 기준의 테스트 항목은 그 뒤로 미룬다(SPEC Q13). Core 컴파일 확인은 `dotnet build Tests/AimCombat.Core/AimCombat.Core.csproj`로만 한다.
+- 테스트 보류 해제(2026-12-15 사용자 승인): 2026-11-13부터 걸어 둔 테스트 보류를 풀었다. 다만 꼭 필요한 테스트만 쓴다. 눈으로 확인할 수 없거나 일반 플레이에서 재현되지 않는 결함을 고칠 때, 그리고 모든 피해 숫자를 바꾸는 변경의 기준선이다(SPEC Q13). 실행은 `dotnet test Tests/AimCombat.Tests.slnx`.
 - adb는 PATH에 없고 Unity에 딸린 것을 쓴다: `C:/Program Files/Unity/Hub/Editor/6000.3.9f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe`.
 - 회사 이름은 `Frenil`, 제품 이름은 `Aim Combat Slice`, 앱 식별자는 `com.frenil.aimcombat`이다. 템플릿의 `Assets/TutorialInfo`와 `Assets/Readme.asset`은 지웠다.
 

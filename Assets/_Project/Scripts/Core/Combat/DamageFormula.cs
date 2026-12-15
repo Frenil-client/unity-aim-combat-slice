@@ -29,7 +29,7 @@ namespace AimCombat.Core.Combat
         public Fixed Charge;
         /// <summary>대상의 받는 피해 증가 디버프 합계.</summary>
         public Fixed DamageTakenUpSum;
-        /// <summary>공격자의 주는 피해 증가 버프 합계. 받는 피해 증가와 같은 묶음에 더한다.</summary>
+        /// <summary>공격자의 주는 피해 증가 버프 합계. 받는 피해 증가와 따로 곱한다(SPEC 3.1 5번).</summary>
         public Fixed DamageUpSum;
         /// <summary>스킬 피해를 약점(코어) 명중으로 친다. 사격이 아니어도 약점 항목이 붙는다.</summary>
         public bool SkillCoreHit;
@@ -99,9 +99,10 @@ namespace AimCombat.Core.Combat
             // 1. 공격력
             Fixed attack = input.Attack * (Fixed.One + input.AttackUpSum);
 
-            // 2. 기본 피해. 방어력이 공격력보다 크면 음수가 되고 6단계의 하한에 걸린다.
+            // 2. 기본 피해. 방어력이 공격력보다 크면 0이고 6단계의 하한에 걸린다.
+            // 음수로 두면 5단계의 음수 배율(감소가 -100% 를 넘는 경우)과 곱해져 양수로 뒤집힌다.
             Fixed defense = input.Defense < Fixed.Zero ? Fixed.Zero : input.Defense;
-            Fixed damage = (attack - defense) * input.WeaponCoefficient * input.SkillCoefficient;
+            Fixed damage = NonNegative(attack - defense) * input.WeaponCoefficient * input.SkillCoefficient;
 
             // 3. 주요 배율
             damage = damage * MajorMultiplier(input);
@@ -109,12 +110,14 @@ namespace AimCombat.Core.Combat
             // 4. 차지 배율
             if (input.IsWeaponShot) damage = damage * (Fixed.One + Clamp01(input.Charge) * ChargeBonus);
 
-            // 5. 피해 증가 묶음: 대상의 받는 피해 증가 + 공격자의 주는 피해 증가
-            damage = damage * (Fixed.One + input.DamageTakenUpSum + input.DamageUpSum);
+            // 5. 피해 증가: 공격자의 주는 피해 증가와 대상의 받는 피해 증가를 따로 곱한다(니케 구조). 감소가 -100% 를 넘어도 0에서 멈춘다.
+            damage = damage * NonNegative(Fixed.One + input.DamageUpSum) * NonNegative(Fixed.One + input.DamageTakenUpSum);
 
             // 6. 하한
             return damage < Fixed.One ? Fixed.One : damage;
         }
+
+        private static Fixed NonNegative(Fixed v) => v < Fixed.Zero ? Fixed.Zero : v;
 
         /// <summary>
         /// 지속 피해 한 틱(SPEC 3.3). 1, 2, 5, 6단계만 거친다. 공격력 증가는 틱이 들어가는 순간 시전자의 값이다.

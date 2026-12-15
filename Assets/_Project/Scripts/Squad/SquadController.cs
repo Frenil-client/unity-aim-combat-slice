@@ -182,6 +182,7 @@ namespace AimCombat.Squad
 
         private Tracer[] tracers;
         private int nextTracer;
+        private int reportedDropped;
         private float cameraOffsetX;
         private CrosshairView crosshairView;
         private float rangeOriginZ;
@@ -490,6 +491,12 @@ namespace AimCombat.Squad
             UpdateSkills(deltaTime);
             if (input.BurstRequest >= 0) TryBurstCandidate(input.BurstRequest);
             UpdateAutoBurst();
+            if (triggers.Dropped > reportedDropped)
+            {
+                // 서로 발동시키는 패시브 조합이 한 번의 처리 한도를 넘겼다. 데이터를 고쳐야 한다.
+                Debug.LogWarning($"패시브 이벤트 {triggers.Dropped - reportedDropped}개를 처리 한도 초과로 버렸다(누적 {triggers.Dropped}).");
+                reportedDropped = triggers.Dropped;
+            }
 
             Member selected = members[selectedIndex];
             bool selectedAuto = autoControlSelected && !input.FireHeld;

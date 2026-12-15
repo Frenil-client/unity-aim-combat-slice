@@ -151,23 +151,32 @@ namespace AimCombat.Core.Combat
             Flush();
         }
 
-        /// <summary>줄에 선 이벤트를 들어온 순서대로 처리한다. 처리 중에 생긴 이벤트도 이어서 처리한다.</summary>
+        /// <summary>
+        /// 줄에 선 이벤트를 들어온 순서대로 처리한다. 처리 중에 생긴 이벤트도 이어서 처리한다.
+        /// 처리 중 예외는 그대로 올린다. 예외가 난 이벤트의 남은 패시브는 실행되지 않고, 줄에 남은 이벤트는 다음 Flush 가 처리한다.
+        /// </summary>
         public void Flush()
         {
             if (flushing) return;
             flushing = true;
-            int processed = 0;
-            while (queue.Count > 0)
+            try
             {
-                if (processed++ >= MaxEventsPerFlush)
+                int processed = 0;
+                while (queue.Count > 0)
                 {
-                    Dropped += queue.Count;
-                    queue.Clear();
-                    break;
+                    if (processed++ >= MaxEventsPerFlush)
+                    {
+                        Dropped += queue.Count;
+                        queue.Clear();
+                        break;
+                    }
+                    Process(queue.Dequeue());
                 }
-                Process(queue.Dequeue());
             }
-            flushing = false;
+            finally
+            {
+                flushing = false; // 예외 한 번에 이 전투의 패시브가 모두 멈추지 않게 한다.
+            }
         }
 
         private void Process(in Pending e)

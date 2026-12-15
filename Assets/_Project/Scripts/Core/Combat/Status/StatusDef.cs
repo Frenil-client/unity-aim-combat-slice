@@ -33,7 +33,7 @@ namespace AimCombat.Core.Combat
         DamageTakenUp,
         /// <summary>이동 속도 감소 비율. 대상에게 거는 디버프다.</summary>
         Slow,
-        /// <summary>주는 피해 증가(SPEC 3.1 5단계). 공격자에게 거는 버프이고 대상의 받는 피해 증가와 같은 묶음에 더한다.</summary>
+        /// <summary>주는 피해 증가(SPEC 3.1 5단계). 공격자에게 거는 버프이고 대상의 받는 피해 증가와 따로 곱한다.</summary>
         DamageUp,
     }
 

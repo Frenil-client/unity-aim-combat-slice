@@ -1,5 +1,7 @@
 using System;
 using AimCombat.Character;
+using AimCombat.Core;
+using AimCombat.Core.Combat;
 using UnityEngine;
 
 namespace AimCombat.Weapons
@@ -83,7 +85,8 @@ namespace AimCombat.Weapons
         [SerializeField] private float pelletSpread = 2.5f;
 
         private CharacterAimRig rig;
-        private float nextFireTime;
+        private Fixed nextFireTime;
+        private int lastHeldFrame = -2;
         private float holdUntil;
         private float spread;
         private float charge;
@@ -186,27 +189,38 @@ namespace AimCombat.Weapons
         public bool Tick(bool held, Ray aim)
         {
             float now = Time.time;
+            // 발사 시각은 밀리초 Fixed 로 센다. 넘친 시간을 다음 발로 넘기는 판정(FireCadence)이 float 오차에 흔들리지 않게 한다.
+            Fixed fixedNow = Fixed.FromMilli((long)Math.Round(Time.timeAsDouble * Fixed.Scale));
+            Fixed interval = Fixed.FromMilli((long)Math.Round(fireInterval * Fixed.Scale));
             if (Ammo <= 0) held = false;
+            // 앞 프레임에도 눌렀으면 이어서 쏜다. 놓았거나 재장전했거나 Tick 이 한 프레임이라도 빠졌으면 새로 누른 것으로 친다.
+            bool continuous = lastHeldFrame == Time.frameCount - 1;
+            if (held) lastHeldFrame = Time.frameCount;
 
             switch (kind)
             {
                 case WeaponKind.Auto:
-                    if (held && now >= nextFireTime)
+                    if (held)
                     {
-                        nextFireTime = now + fireInterval;
-                        FireSingle(Scatter(aim, spread), 0f, 1);
-                        Fired?.Invoke(0f);
-                        spread = Mathf.Min(spread + spreadPerShot, maxSpread);
-                        Consume(kickStrength);
+                        // 히트스캔이라 한 프레임에 여러 발을 쏴도 한 발씩 순서대로 바로 맞는다.
+                        // 앞 발로 쓰러진 적은 그 자리에서 꺼지므로 뒤 발은 그 뒤의 대상에 맞는다.
+                        int shots = FireCadence.Shots(fixedNow, interval, continuous, ref nextFireTime);
+                        for (int i = 0; i < shots && Ammo > 0; i++)
+                        {
+                            FireSingle(Scatter(aim, spread), 0f, 1);
+                            Fired?.Invoke(0f);
+                            spread = Mathf.Min(spread + spreadPerShot, maxSpread);
+                            Consume(kickStrength);
+                        }
                     }
-                    else if (!held)
+                    else
                     {
                         spread = Mathf.Max(0f, spread - spreadRecovery * Time.deltaTime);
                     }
                     break;
 
                 case WeaponKind.Charge:
-                    if (held && now >= nextFireTime)
+                    if (held && fixedNow >= nextFireTime)
                     {
                         charging = true;
                         charge = Mathf.Min(1f, charge + (chargeDuration > 0f ? Time.deltaTime / chargeDuration : 1f));
@@ -217,17 +231,20 @@ namespace AimCombat.Weapons
                         Fired?.Invoke(charge);
                         Consume(kickStrength * (1f + charge));
                         CancelCharge();
-                        nextFireTime = now + fireInterval;
+                        nextFireTime = fixedNow + interval; // 떼는 순간 쏘는 입력 규칙이라 이월하지 않는다
                     }
                     break;
 
                 case WeaponKind.Shotgun:
-                    if (held && now >= nextFireTime)
+                    if (held)
                     {
-                        nextFireTime = now + fireInterval;
-                        for (int i = 0; i < pelletCount; i++) FireSingle(Scatter(aim, pelletSpread), 0f, 1);
-                        Fired?.Invoke(0f);
-                        Consume(kickStrength);
+                        int shots = FireCadence.Shots(fixedNow, interval, continuous, ref nextFireTime);
+                        for (int s = 0; s < shots && Ammo > 0; s++)
+                        {
+                            for (int i = 0; i < pelletCount; i++) FireSingle(Scatter(aim, pelletSpread), 0f, 1);
+                            Fired?.Invoke(0f);
+                            Consume(kickStrength);
+                        }
                     }
                     break;
             }
