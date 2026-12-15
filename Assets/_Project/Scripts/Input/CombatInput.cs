@@ -12,6 +12,7 @@ namespace AimCombat.Input
     /// - 키보드: Z, X, C, V, B 로 배치 순서대로 대상 전환. 숫자 1-5 는 지금 버스트 단계에서 쓸 수 있는 아군 목록(배치 순서)의
     ///   n번째 버스트, Q 는 그 목록의 첫 번째 버스트.
     ///   Tab 으로 자동 버스트, 왼쪽 Shift 로 고른 아군의 자동 전투를 켜고 끈다. 터치는 HUD 버튼을 쓴다.
+    ///   Space 를 누르는 동안 아군 전원이 엄폐한다(터치 버튼은 아직 없다).
     /// UI(초상 버튼 등) 위에서 시작한 누름은 방아쇠로 치지 않는다.
     /// </summary>
     public sealed class CombatInput : MonoBehaviour
@@ -62,6 +63,9 @@ namespace AimCombat.Input
 
         /// <summary>이번 프레임에 고른 아군의 자동 전투 전환(왼쪽 Shift)을 눌렀는지.</summary>
         public bool AutoBattleTogglePressed { get; private set; }
+
+        /// <summary>전원 엄폐(Space)를 누르고 있는지. 누르는 동안 조작 아군과 자동 아군 모두 쏘지 않고 엄폐한다.</summary>
+        public bool AllCoverHeld { get; private set; }
 
 
         private void Update()
@@ -128,6 +132,7 @@ namespace AimCombat.Input
             if (keyboard != null && keyboard.qKey.wasPressedThisFrame) BurstRequest = 0;
             AutoBurstTogglePressed = keyboard != null && keyboard.tabKey.wasPressedThisFrame;
             AutoBattleTogglePressed = keyboard != null && keyboard.leftShiftKey.wasPressedThisFrame;
+            AllCoverHeld = keyboard != null && keyboard.spaceKey.isPressed;
             if (keyboard == null) return;
 
             // 배치 순서 5칸까지 키를 둔다. 분대가 3명이면 4, 5번째 키는 무시된다.

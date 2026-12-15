@@ -517,7 +517,13 @@ namespace AimCombat.Squad
                 {
                     // 수동이면 방아쇠는 입력을 따르고, 자동 전투 중에도 누르는 동안은 수동이다(니케 자동 조준).
                     // 손을 떼면 자동이 조준점을 목표로 옮기고 다 옮겼을 때 방아쇠를 누른다.
-                    UpdateMember(member, selectedAuto ? member.autoHeld : input.FireHeld, ray, selectedAuto && member.autoAiming);
+                    // 전원 엄폐 중에는 손을 뗀 것과 같다(엄폐, 재장전). 충전 중이던 차지형은 떼는 순간처럼 쏜다.
+                    if (input.AllCoverHeld) UpdateMember(member, false, ray);
+                    else UpdateMember(member, selectedAuto ? member.autoHeld : input.FireHeld, ray, selectedAuto && member.autoAiming);
+                }
+                else if (input.AllCoverHeld)
+                {
+                    UpdateMember(member, false, ray);
                 }
                 else if (autoFire)
                 {
@@ -1004,7 +1010,10 @@ namespace AimCombat.Squad
                 bool controlled = member == members[selectedIndex] || autoControlSelected;
                 damageNumbers.Add(target, point, FromFixed(damage), hit.Critical, hit.WeakPoint, controlled);
             }
-            burst.AddGauge(ToFixed(weapon.GaugePerHit));
+            // 보스에 맞히면 게이지가 2배다(니케 게이지표, NIKKE_COMBAT_ANALYSIS.md 7.2 J).
+            Fixed gauge = ToFixed(weapon.GaugePerHit);
+            if (target is EnemyUnit hitEnemy && hitEnemy.Kind == EnemyKind.Boss) gauge = gauge + gauge;
+            burst.AddGauge(gauge);
 
             bool killed = victim != null && !victim.IsAlive;
             HitLanded?.Invoke(new ShotHit(
