@@ -119,6 +119,7 @@ namespace AimCombat.Data.Editors
             SkillEffectKind.Heal => "회복",
             SkillEffectKind.RefillAmmo => "탄창 채우기",
             SkillEffectKind.RemoveStatus => "상태효과 제거",
+            SkillEffectKind.ReduceBurstCooldown => "버스트 쿨다운 감소",
             SkillTarget.Self => "자신",
             SkillTarget.AllAllies => "아군 전체",
             SkillTarget.LowestHealthAlly => "체력 비율이 가장 낮은 아군",
@@ -232,6 +233,7 @@ namespace AimCombat.Data.Editors
                     string what = EnumLabel(effect.Kind);
                     if (effect.Kind == SkillEffectKind.ApplyStatus || effect.Kind == SkillEffectKind.RemoveStatus) what += " " + Name(effect.Status);
                     if (effect.Kind == SkillEffectKind.Damage || effect.Kind == SkillEffectKind.Heal) what += " " + effect.Coefficient;
+                    if (effect.Kind == SkillEffectKind.ReduceBurstCooldown) what += " " + effect.Coefficient + "초";
                     if (effect.Kind == SkillEffectKind.Damage && effect.CoreHit) what += " (코어 명중)";
                     string target = EnumLabel(effect.Target).Replace("N기", effect.Count + "기");
                     if (effect.TargetStatus != null) target += " 중 " + effect.TargetStatus + " 상태";

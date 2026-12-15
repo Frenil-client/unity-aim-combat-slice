@@ -76,6 +76,9 @@ namespace AimCombat.Battle
         /// <summary>경고 표시를 띄울 지점(머리 위).</summary>
         public Vector3 WarningPoint => transform.position + Vector3.up * warningHeight;
 
+        /// <summary>이번 예고에 뜬 저지 표적. 부서진 것은 Marked 가 false 다.</summary>
+        public IReadOnlyList<BossPart> Marks => marks;
+
         /// <summary>이번 예고에 뜬 저지 표적 중 아직 남은 수.</summary>
         public int MarksLeft
         {

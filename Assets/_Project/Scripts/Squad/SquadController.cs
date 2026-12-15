@@ -506,6 +506,7 @@ namespace AimCombat.Squad
             crosshair.position = screenPoint;
             Ray ray = viewCamera.ScreenPointToRay(screenPoint);
             if (!selected.IsDown) AimRig(selected.rig, ray);
+            Ray burstRay = burst.IsFullBurst && !autoControlSelected ? FullBurstRay(ray) : ray;
 
             for (int i = 0; i < members.Length; i++)
             {
@@ -520,7 +521,7 @@ namespace AimCombat.Squad
                 }
                 else if (autoFire)
                 {
-                    AutoFire(member, ray);
+                    AutoFire(member, burstRay);
                 }
                 else
                 {
@@ -737,6 +738,12 @@ namespace AimCombat.Squad
             RefreshAmmoText();
         }
 
+        void ISkillWorld.ReduceBurstCooldown(Combatant ally, Fixed seconds)
+        {
+            int index = IndexOf(ally);
+            if (index >= 0) members[index].burstCooldown?.Reduce(seconds);
+        }
+
         private int IndexOf(Combatant combatant)
         {
             for (int i = 0; i < members.Length; i++)
@@ -776,7 +783,7 @@ namespace AimCombat.Squad
             RefreshAutoTarget(member);
             if (member.autoTarget == null || (member.reloading && member.emptyReload)) return;
 
-            Vector3 screen = viewCamera.WorldToScreenPoint(member.autoTarget.AimPoint + member.autoAimOffset);
+            Vector3 screen = viewCamera.WorldToScreenPoint(AutoAimPoint(member));
             if (screen.z <= 0f) return;
 
             float scale = Mathf.Min(Screen.width, Screen.height) / 1080f; // 캔버스 짧은 변 1080 기준(AdaptiveCanvasScaler)
@@ -808,7 +815,7 @@ namespace AimCombat.Squad
             Ray ray = default;
             if (member.autoTarget != null)
             {
-                Vector3 aimPoint = member.autoTarget.AimPoint + member.autoAimOffset;
+                Vector3 aimPoint = AutoAimPoint(member);
                 ray = new Ray(viewCamera.transform.position, (aimPoint - viewCamera.transform.position).normalized);
                 AimRig(member.rig, ray);
                 held = AutoTrigger(member);
@@ -826,6 +833,33 @@ namespace AimCombat.Squad
             if (member.reloading && member.emptyReload) return false;
             CharacterWeapon weapon = member.weapon;
             return !weapon.IsCharging || weapon.Charge01 < 1f;
+        }
+
+        // 풀 버스트 점사 방향. 조준점이 적을 가리키면 그대로 쓰고, 빈 곳이면 조작 아군에게서 가장 가까운 적 하나를
+        // 모두 함께 노린다(공동 표적). 빈 곳으로 점사해 화력을 버리지 않게 한 Aim 의 설계 선택이다. 니케 규칙은 확인하지 못했다.
+        private Ray FullBurstRay(Ray playerRay)
+        {
+            if (EnemyUnderCrosshair() != null) return playerRay;
+            EnemyUnit common = PickTarget(members[selectedIndex].rig.transform.position);
+            if (common == null) return playerRay;
+            Vector3 from = viewCamera.transform.position;
+            return new Ray(from, (common.AimPoint - from).normalized);
+        }
+
+        // 자동 사격이 노리는 지점. 강타를 예고하는 보스가 있으면 남은 저지 표적을 먼저 노린다(조준 오차는 표적 반지름의 절반 안).
+        // 자동 전투가 저지를 놓쳐 강타를 그대로 맞지 않게 한 Aim 의 설계 선택이다. 니케 자동 전투의 저지 규칙은 확인하지 못했다.
+        private Vector3 AutoAimPoint(Member member)
+        {
+            foreach (EnemyUnit enemy in EnemyUnit.Alive)
+            {
+                BossBrain boss = enemy.Boss;
+                if (enemy.IsDead || boss == null || boss.Phase != BossPhase.SlamTelegraph) continue;
+                foreach (BossPart mark in boss.Marks)
+                {
+                    if (mark.Marked) return mark.MarkPoint + Vector3.ClampMagnitude(member.autoAimOffset, mark.MarkRadius * 0.5f);
+                }
+            }
+            return member.autoTarget.AimPoint + member.autoAimOffset;
         }
 
         private static EnemyUnit PickTarget(Vector3 from)

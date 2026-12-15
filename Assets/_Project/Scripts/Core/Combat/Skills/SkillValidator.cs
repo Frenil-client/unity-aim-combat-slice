@@ -122,6 +122,11 @@ namespace AimCombat.Core.Combat
                     case SkillEffectKind.RemoveStatus:
                         if (effect.Status == null) errors.Add(at + "지울 상태효과가 없다.");
                         break;
+
+                    case SkillEffectKind.ReduceBurstCooldown:
+                        if (enemySide) errors.Add(at + "버스트 쿨다운 감소는 아군에게만 쓸 수 있다.");
+                        if (effect.Coefficient <= Fixed.Zero) errors.Add(at + "줄일 시간(초)이 0보다 커야 한다.");
+                        break;
                 }
 
                 if (effect.CoreHit && effect.Kind != SkillEffectKind.Damage) errors.Add(at + "코어 명중은 피해 효과에만 쓴다.");

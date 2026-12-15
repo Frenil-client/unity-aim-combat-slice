@@ -57,7 +57,7 @@ namespace AimCombat.Data
         [Tooltip("풀 버스트 타임 여부 조건.")]
         public BurstCondition burstState;
 
-        [Tooltip("효과 목록. 실행은 종류별 단계 순서(상태효과 지우기, 상태효과, 피해, 회복, 탄창)를 따르고 같은 종류 안에서는 이 순서를 따른다.")]
+        [Tooltip("효과 목록. 실행은 종류별 단계 순서(상태효과 지우기, 상태효과, 피해, 회복, 탄창, 버스트 쿨다운 감소)를 따르고 같은 종류 안에서는 이 순서를 따른다.")]
         public List<SkillEffectEntry> effects = new List<SkillEffectEntry>();
     }
 

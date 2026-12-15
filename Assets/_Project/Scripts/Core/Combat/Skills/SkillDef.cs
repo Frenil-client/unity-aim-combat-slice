@@ -108,6 +108,8 @@ namespace AimCombat.Core.Combat
         RefillAmmo,
         /// <summary>걸려 있는 상태효과를 지운다. "풀 버스트 종료 시 중첩 제거" 같은 정리용이다.</summary>
         RemoveStatus,
+        /// <summary>버스트 쿨다운을 계수(초)만큼 줄인다. 0 밑으로 내려가지 않고, 이미 준비된 버스트와 버스트가 없는 아군에게는 효과가 없다.</summary>
+        ReduceBurstCooldown,
     }
 
     public sealed class SkillEffectDef

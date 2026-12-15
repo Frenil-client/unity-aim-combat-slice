@@ -15,6 +15,7 @@ namespace AimCombat.Core.Tests
             public void NearestEnemies(Combatant caster, int count, List<Combatant> result) { }
             public bool Enhanced => false;
             public void RefillAmmo(Combatant ally) { }
+            public void ReduceBurstCooldown(Combatant ally, Fixed seconds) { }
         }
 
         private static SkillDef Passive(string id, SkillTrigger trigger)

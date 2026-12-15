@@ -539,6 +539,7 @@ namespace AimCombat.Data.Editors
             var target = CombatDataEditorUtil.EnumField<SkillTarget>(effect.FindPropertyRelative("target"), new GUIContent("대상"));
             if (target == SkillTarget.NearestEnemies || target == SkillTarget.RandomEnemies) Field(effect, "count", "대상 수");
             if (kind == SkillEffectKind.Damage || kind == SkillEffectKind.Heal) Field(effect, "coefficient", kind == SkillEffectKind.Damage ? "피해 계수" : "회복 비율");
+            if (kind == SkillEffectKind.ReduceBurstCooldown) Field(effect, "coefficient", "줄일 시간(초)");
             if (kind == SkillEffectKind.ApplyStatus || kind == SkillEffectKind.RemoveStatus) Field(effect, "status", "상태효과");
             if (kind == SkillEffectKind.Damage) Field(effect, "coreHit", "코어 명중");
             Field(effect, "targetStatus", "이 상태가 걸린 대상만");

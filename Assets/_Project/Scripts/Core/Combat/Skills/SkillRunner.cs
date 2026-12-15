@@ -22,11 +22,14 @@ namespace AimCombat.Core.Combat
         bool Enhanced { get; }
 
         void RefillAmmo(Combatant ally);
+
+        /// <summary>아군의 버스트 쿨다운을 seconds 만큼 줄인다.</summary>
+        void ReduceBurstCooldown(Combatant ally, Fixed seconds);
     }
 
     /// <summary>
     /// 스킬 실행. 효과를 정의 순서가 아니라 종류별 단계로 실행한다(SPEC 3.2).
-    /// 1) 상태효과 지우기 2) 상태효과 걸기 3) 피해 4) 회복 5) 탄창 채우기.
+    /// 1) 상태효과 지우기 2) 상태효과 걸기 3) 피해 4) 회복 5) 탄창 채우기 6) 버스트 쿨다운 감소.
     /// 그래서 같은 스킬이 거는 버프와 디버프는 그 스킬의 피해에 이미 반영된다.
     /// 같은 단계 안에서는 정의 순서를 따른다. 대상은 효과마다 실행하는 순간에 다시 고른다.
     /// 실행 도중에 다른 스킬을 실행하지 않는다(버퍼를 같이 쓴다). 패시브는 SkillTriggerHub 가 실행이 끝난 뒤 차례로 돌린다.
@@ -40,6 +43,7 @@ namespace AimCombat.Core.Combat
             SkillEffectKind.Damage,
             SkillEffectKind.Heal,
             SkillEffectKind.RefillAmmo,
+            SkillEffectKind.ReduceBurstCooldown,
         };
 
         // 실행 중에만 쓰는 버퍼. Core 는 한 스레드에서만 돈다.
@@ -102,6 +106,10 @@ namespace AimCombat.Core.Combat
 
                 case SkillEffectKind.RefillAmmo:
                     world.RefillAmmo(target);
+                    break;
+
+                case SkillEffectKind.ReduceBurstCooldown:
+                    world.ReduceBurstCooldown(target, effect.Coefficient);
                     break;
             }
         }

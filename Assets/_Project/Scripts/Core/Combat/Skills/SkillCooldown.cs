@@ -26,6 +26,13 @@ namespace AimCombat.Core.Combat
             if (Remaining < Fixed.Zero) Remaining = Fixed.Zero;
         }
 
+        /// <summary>남은 시간을 seconds 만큼 줄인다. 0 밑으로 내려가지 않는다.</summary>
+        public void Reduce(Fixed seconds)
+        {
+            if (seconds <= Fixed.Zero) return;
+            Remaining = Remaining > seconds ? Remaining - seconds : Fixed.Zero;
+        }
+
         /// <summary>쓸 수 있으면 쿨다운을 다시 시작하고 true.</summary>
         public bool TryUse()
         {

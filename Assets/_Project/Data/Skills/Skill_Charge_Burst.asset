@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Skill_Charge_Burst
   m_EditorClassIdentifier: Assembly-CSharp::AimCombat.Data.SkillData
   displayName: "표적 지정"
-  description: "버스트 {Skill_burstStage}단계. 적 전체에 {Effect_1_status.displayName} 및 {Effect_2_status.displayName} 효과를 걸고 노리는 적에게 공격력의 {Effect_3_coefficient:percent}만큼 피해를 준다."
+  description: "버스트 {Skill_burstStage}단계. 적 전체에 {Effect_1_status.displayName} 및 {Effect_2_status.displayName} 효과를 걸고 노리는 적에게 공격력의 {Effect_3_coefficient:percent}만큼 피해를 준다. 아군 전체의 버스트 쿨다운을 {Effect_4_coefficient}초 줄인다."
   slot: 2
   cooldown: 20
   burstStage: 1
@@ -50,6 +50,13 @@ MonoBehaviour:
       target: 3
       count: 1
       coefficient: 5
+      status: {fileID: 0}
+      targetStatus: {fileID: 0}
+      coreHit: 0
+    - kind: 5
+      target: 1
+      count: 1
+      coefficient: 3
       status: {fileID: 0}
       targetStatus: {fileID: 0}
       coreHit: 0

@@ -93,6 +93,7 @@ namespace AimCombat.Weapons
         private bool charging;
         private readonly RaycastHit[] pierceHits = new RaycastHit[16];
         private readonly IPierceable[] piercedTargets = new IPierceable[16];
+        private static bool warnedPierceOverflow;
 
         /// <summary>한 발이 지나갈 때마다 알린다. 산탄형은 한 번 쏠 때 탄알 수만큼 알린다.</summary>
         public event Action<ShotResult> Traced;
@@ -289,6 +290,12 @@ namespace AimCombat.Weapons
             }
 
             int count = Physics.RaycastNonAlloc(ray, pierceHits, range);
+            // shortcut: 버퍼가 차면 가까운 순이 아니라 임의의 16개만 남아 앞의 대상을 건너뛸 수 있다. 지금 전장 규모에서는 드물어 경고만 남긴다. 경고가 보이면 버퍼를 키운다.
+            if (count == pierceHits.Length && !warnedPierceOverflow)
+            {
+                warnedPierceOverflow = true;
+                Debug.LogWarning($"관통 판정 버퍼({pierceHits.Length})가 가득 찼다. 가까운 대상이 빠졌을 수 있다.");
+            }
             Array.Sort(pierceHits, 0, count, HitDistanceComparer.Instance);
 
             Vector3 end = ray.GetPoint(range);
