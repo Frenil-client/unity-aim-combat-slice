@@ -51,6 +51,8 @@ namespace AimCombat.Battle
         [Header("원거리형, 보스")]
         [SerializeField] private EnemyProjectile projectileTemplate;
         [SerializeField] private Transform muzzle;
+        [Tooltip("원거리형이 쏘기 전에 몸이 붉게 맥동하는 예고 시간(초). 공격 간격에 포함된다. 예고 중 기절하거나 쓰러지면 쏘지 않는다.")]
+        [SerializeField] private float attackWindup = 0.6f;
 
         [Header("표시")]
         [SerializeField] private Renderer[] renderers;
@@ -64,6 +66,7 @@ namespace AimCombat.Battle
 
         private AllyUnit target;
         private float nextAttackTime;
+        private float windupEnd = -1f;
         private float flash;
         private float flashFade;
         private float flashRim;
@@ -105,6 +108,7 @@ namespace AimCombat.Battle
             combatant.Died += _ => OnDied();
 
             nextAttackTime = Time.time + data.AttackInterval * UnityEngine.Random.Range(0.5f, 1.5f);
+            windupEnd = -1f;
             boss = GetComponent<BossBrain>();
             gameObject.SetActive(true);
             alive.Add(this);
@@ -203,7 +207,16 @@ namespace AimCombat.Battle
                 return;
             }
 
-            if (combatant.IsControlled) return;
+            if (combatant.IsControlled)
+            {
+                // 예고 중에 기절하면 이번 공격은 취소된다. 한 간격 뒤에 처음부터 다시 예고한다.
+                if (windupEnd >= 0f)
+                {
+                    windupEnd = -1f;
+                    nextAttackTime = Time.time + data.AttackInterval;
+                }
+                return;
+            }
 
             if (target == null || target.IsDown)
             {
@@ -223,20 +236,37 @@ namespace AimCombat.Battle
             }
 
             if (Time.time < nextAttackTime) return;
-            nextAttackTime = Time.time + data.AttackInterval;
 
             if (kind == EnemyKind.Rusher)
             {
+                nextAttackTime = Time.time + data.AttackInterval;
                 target.TakeDamage(data.AttackDamage);
                 Flash(0.6f); // 때리는 순간도 살짝 번쩍여 공격을 알린다
+                return;
             }
-            else
+
+            // 원거리형은 예고 뒤에 쏜다. 예고를 공격 간격 안에 넣어 쏘는 주기는 예고가 없던 때와 같다.
+            if (windupEnd < 0f && attackWindup > 0f)
             {
-                FireProjectile(target, data.AttackDamage);
+                windupEnd = Time.time + attackWindup;
+                return;
             }
+            if (Time.time < windupEnd) return;
+            windupEnd = -1f;
+            nextAttackTime = Time.time + Mathf.Max(0f, data.AttackInterval - attackWindup);
+            FireProjectile(target, data.AttackDamage);
         }
 
-        // 상태효과 색(기절 > 화상 > 감속)을 깔고 그 위에 피격 번쩍임을 더한다. 보스는 BossBrain 이 예고 색을 더 얹는다.
+        // 원거리형 예고 색. 보스 강타 예고와 같은 붉은 맥동이고, 발사가 가까울수록 빨라진다.
+        private Color WindupWarning()
+        {
+            if (windupEnd < 0f) return Color.clear;
+            float progress = 1f - Mathf.Clamp01((windupEnd - Time.time) / attackWindup);
+            float pulse = Mathf.PingPong(Time.time * (2f + 6f * progress), 1f);
+            return new Color(1f, 0.1f, 0.1f, 0.25f + 0.35f * pulse);
+        }
+
+        // 상태효과 색(기절 > 화상 > 감속)을 깔고 그 위에 피격 번쩍임을 더한다. 예고 색(보스는 BossBrain, 원거리형은 WindupWarning)을 더 얹는다.
         private void LateUpdate()
         {
             // 몸이 회전해도 체력 막대는 기존 화면 방향을 유지한다.
@@ -263,7 +293,7 @@ namespace AimCombat.Battle
                 tintAmount = 0.4f;
             }
 
-            Color warning = boss != null ? boss.WarningColor : Color.clear;
+            Color warning = boss != null ? boss.WarningColor : WindupWarning();
             for (int i = 0; i < renderers.Length; i++)
             {
                 Color color = Color.Lerp(baseColors[i], tint, tintAmount);
