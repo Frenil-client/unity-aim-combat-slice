@@ -92,6 +92,7 @@ namespace AimCombat.Weapons
         private float charge;
         private bool charging;
         private readonly RaycastHit[] pierceHits = new RaycastHit[16];
+        private readonly IPierceable[] piercedTargets = new IPierceable[16];
 
         /// <summary>한 발이 지나갈 때마다 알린다. 산탄형은 한 번 쏠 때 탄알 수만큼 알린다.</summary>
         public event Action<ShotResult> Traced;
@@ -295,14 +296,24 @@ namespace AimCombat.Weapons
             for (int i = 0; i < count; i++)
             {
                 RaycastHit hit = pierceHits[i];
+                IPierceable target = hit.collider.GetComponentInParent<IPierceable>();
+                // 한 대상의 겹친 콜라이더(보스 몸통과 팔)를 한 발이 여러 번 맞히지 않는다.
+                // 피해, 게이지, 관통 수는 대상마다 한 번이고 가장 앞의 콜라이더가 받는다.
+                if (target != null && Array.IndexOf(piercedTargets, target, 0, pierced) >= 0) continue;
                 Hit?.Invoke(hit.collider, hit.point, charge01);
-                bool pierceable = hit.collider.GetComponentInParent<IPierceable>() != null;
-                if (!pierceable || ++pierced >= pierce)
+                if (target == null)
+                {
+                    end = hit.point;
+                    break;
+                }
+                piercedTargets[pierced] = target;
+                if (++pierced >= pierce)
                 {
                     end = hit.point;
                     break;
                 }
             }
+            Array.Clear(piercedTargets, 0, pierced);
 
             // 꿰뚫은 대상이 여럿이어도 궤적은 마지막 지점까지 한 줄이다.
             Traced?.Invoke(new ShotResult(from, end, multiplier, kind));
