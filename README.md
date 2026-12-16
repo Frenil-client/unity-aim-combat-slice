@@ -148,7 +148,7 @@ dotnet test Tests/AimCombat.Tests.slnx
 
 ## 실행
 
-**빌드 파일**: [Release](Release) 폴더에 Jenkins 로 만든 개발 빌드가 있습니다. 이 README 의 최신 기능보다 이전 빌드일 수 있습니다.
+**빌드 파일**: [Release](Release) 폴더에 Jenkins 로 만든 개발 빌드가 있습니다(2026-12-17 Jenkins #16, 이 README 의 기능을 모두 포함).
 
 | 파일 | 대상 |
 |---|---|
