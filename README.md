@@ -183,7 +183,7 @@ dotnet test Tests/AimCombat.Tests.slnx
 
 | 가져온 것 | 출처 | 이 프로젝트에서 쓴 곳 |
 |---|---|---|
-| `com.frenil.uisystem` v0.3.1 | [unity-ui-system](https://github.com/Frenil-client/unity-ui-system) | UI 스택. 전투와 사격장 화면, 스킬 세트 선택과 결과 팝업, 공유 Dim. Addressables 프리팹 공급원([AddressablesUIPrefabProvider](Assets/_Project/Scripts/Content/AddressablesUIPrefabProvider.cs))을 꽂아 팝업을 주소로 엽니다 |
+| `com.frenil.uisystem` v0.3.2 | [unity-ui-system](https://github.com/Frenil-client/unity-ui-system) | UI 스택. 전투와 사격장 화면, 스킬 세트 선택과 결과 팝업, 공유 Dim. Addressables 프리팹 공급원([AddressablesUIPrefabProvider](Assets/_Project/Scripts/Content/AddressablesUIPrefabProvider.cs))을 꽂아 팝업을 주소로 엽니다 |
 | `com.frenil.addressables-delivery` | [unity-lobby-flow](https://github.com/Frenil-client/unity-lobby-flow) | Addressables 프로필과 카탈로그 설정, 빌드 창과 빌드 검사, 리소스 핸들 묶음과 보유 수 기록, Jenkins 템플릿 |
 | `com.frenil.stat-system` v3.0.0 | [unity-stat-system](https://github.com/Frenil-client/unity-stat-system) | 전투원 능력치([Combatant](Assets/_Project/Scripts/Core/Combat/Combatant.cs)). 상태효과 합계를 모디파이어로 붙여 최종값을 피해 계산과 이동에 씁니다. 단위 변환은 [StatBridge](Assets/_Project/Scripts/Core/Combat/StatBridge.cs) |
 | Synthesis.Core | 이전 프로젝트 SYNTHESIS(DefenceGame) | 고정소수점, 결정적 난수, 틱 누적, CSV 와 문자열 도구는 그대로 복사했습니다. 스킬 계획과 검증은 방식만 가져와 새로 썼습니다. 비교는 [SPEC.md](SPEC.md) 5절 |
